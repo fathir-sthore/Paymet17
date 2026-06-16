@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Payment Gateway</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;800&display=swap" rel="stylesheet">
+    
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Poppins', sans-serif; }
+
+        body {
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: linear-gradient(rgba(0, 0, 0, 0.6), rgba(0, 0, 0, 0.8)), url('1001703928.jpg') no-repeat center center/cover;
+            background-attachment: fixed;
+            padding: 20px;
+        }
+
+        .container {
+            background: rgba(15, 23, 42, 0.85);
+            backdrop-filter: blur(10px);
+            border: 2px solid #38bdf8;
+            box-shadow: 0 0 25px rgba(56, 189, 248, 0.5);
+            border-radius: 20px;
+            width: 100%;
+            max-width: 450px;
+            padding: 30px;
+            text-align: center;
+            color: #ffffff;
+        }
+
+        h2 { font-weight: 800; margin-bottom: 5px; color: #38bdf8; text-shadow: 0 0 10px rgba(56, 189, 248, 0.5); text-transform: uppercase; }
+
+        .subtitle { font-size: 0.9rem; color: #94a3b8; margin-bottom: 25px; }
+
+        .qris-box {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px dashed #38bdf8;
+            padding: 15px;
+            border-radius: 15px;
+            margin-bottom: 25px;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+
+        .qris-box:hover { transform: scale(1.02); }
+        .qris-box img { width: 100%; max-width: 200px; border-radius: 10px; display: block; margin: 0 auto; }
+        .zoom-hint { font-size: 0.8rem; color: #38bdf8; margin-top: 8px; display: block; }
+
+        .payment-list { display: flex; flex-direction: column; gap: 15px; margin-bottom: 20px; }
+
+        .payment-item {
+            display: flex; align-items: center; justify-content: space-between;
+            background: rgba(30, 41, 59, 0.7); padding: 15px 20px;
+            border-radius: 12px; border: 1px solid rgba(56, 189, 248, 0.2);
+        }
+
+        .method-info { display: flex; align-items: center; gap: 15px; text-align: left; }
+        .method-icon { font-size: 1.5rem; width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; border-radius: 10px; color: #fff; }
+        .gopay-icon { background: #00aae7; }
+        .dana-icon { background: #108ee9; }
+
+        .btn-copy { background: #38bdf8; color: #0f172a; border: none; padding: 8px 12px; border-radius: 8px; cursor: pointer; font-weight: 600; font-size: 0.85rem; }
+
+        /* Tombol Telegram */
+        .btn-telegram {
+            display: block;
+            width: 100%;
+            background: #2481cc;
+            color: white;
+            text-decoration: none;
+            padding: 15px;
+            border-radius: 12px;
+            font-weight: 700;
+            transition: background 0.3s;
+            border: 1px solid #ffffff33;
+        }
+        .btn-telegram:hover { background: #1d6aa8; }
+
+        .modal { display: none; position: fixed; z-index: 1000; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0, 0, 0, 0.9); justify-content: center; align-items: center; }
+        .modal-content { max-width: 90%; border-radius: 15px; border: 3px solid #38bdf8; }
+        .close-modal { position: absolute; top: 20px; right: 30px; color: #fff; font-size: 2rem; cursor: pointer; }
+        .toast { position: fixed; bottom: -50px; left: 50%; transform: translateX(-50%); background: #38bdf8; color: #0f172a; padding: 10px 25px; border-radius: 30px; font-weight: 600; transition: bottom 0.3s ease; }
+        .toast.show { bottom: 30px; }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h2>Payment</h2>
+        <p class="subtitle">Silakan pilih metode pembayaran</p>
+
+        <div class="qris-box" onclick="openModal()">
+            <img src="https://files.catbox.moe/i1dh9c.jpg" alt="QRIS Payment">
+            <span class="zoom-hint"><i class="fa-solid fa-magnifying-glass-plus"></i> Ketuk untuk memperbesar QRIS</span>
+        </div>
+
+        <div class="payment-list">
+            <div class="payment-item">
+                <div class="method-info">
+                    <div class="method-icon gopay-icon"><i class="fa-solid fa-wallet"></i></div>
+                    <div>
+                        <div style="font-weight:600">GOPAY</div>
+                        <div style="font-size: 0.85rem; color: #94a3b8;">083198885070</div>
+                    </div>
+                </div>
+                <button class="btn-copy" onclick="copyText('083198885070', this)">Salin</button>
+            </div>
+            <div class="payment-item">
+                <div class="method-info">
+                    <div class="method-icon dana-icon"><i class="fa-solid fa-money-bill-wave"></i></div>
+                    <div>
+                        <div style="font-weight:600">DANA</div>
+                        <div style="font-size: 0.85rem; color: #94a3b8;">083198885070</div>
+                    </div>
+                </div>
+                <button class="btn-copy" onclick="copyText('083198885070', this)">Salin</button>
+            </div>
+        </div>
+
+        <!-- Tombol Order Telegram -->
+        <a href="http://fathirsthore.t.me" target="_blank" class="btn-telegram">
+            <i class="fa-brands fa-telegram"></i> Order via Telegram
+        </a>
+    </div>
+
+    <div id="qrisModal" class="modal" onclick="closeModal()">
+        <span class="close-modal">&times;</span>
+        <img class="modal-content" src="https://files.catbox.moe/i1dh9c.jpg" alt="QRIS Large">
+    </div>
+
+    <div id="toast" class="toast">Nomor berhasil disalin!</div>
+
+    <script>
+        function copyText(text, btn) {
+            navigator.clipboard.writeText(text);
+            const toast = document.getElementById('toast');
+            toast.classList.add('show');
+            setTimeout(() => toast.classList.remove('show'), 2000);
+        }
+        function openModal() { document.getElementById('qrisModal').style.display = 'flex'; }
+        function closeModal() { document.getElementById('qrisModal').style.display = 'none'; }
+    </script>
+</body>
+</html>
